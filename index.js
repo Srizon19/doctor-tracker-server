@@ -1,17 +1,26 @@
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
 import dotenv from 'dotenv';
 dotenv.config();
 import connectDB from './config/db.js';
 import authRoutes from './routes/auth.js'
 
 const app = express();
+
+//security headers
+app.use(helmet());
+
+//cors
 app.use(cors({origin: process.env.CLIENT_ORIGIN || '*', credentials: true}));
-app.use(express.json());
+
+//Body prser  and cookie parser
+app.use(express.json({limit: '100kb'}));
 app.use(cookieParser());
 
-
+// trust proxy (cruical for Rate Limiting behid Vercel/Render)
+app.set('trust proxy', 1);
 
 app.get('/api/health', (req, res)=>{
     res.json({ok: true, message:"Hello from express", time: new Date().toISOString()});
