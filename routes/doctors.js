@@ -2,13 +2,13 @@ import express from 'express';
 import Doctor from '../models/Doctor.js';
 import { validateBody } from '../middleware/validate.js';
 import {z} from 'zod';
+import mongoose from 'mongoose';
 
 
 
 const router = express.Router();
 
 //Zod schema for creating a doctor
-
 const createDoctorSchema = z.object({
     name: z.string().min(2, 'Name must be at least 2 characters'),
     specialization: z.string().min(2, 'Specialization is required'),
@@ -16,9 +16,7 @@ const createDoctorSchema = z.object({
     phone: z.string().min(5, 'Valid phone number is required'),
     email: z.email('Invalid email format')
 });
-console.log("hit the doctor's route.");
 router.get('/', async (req, res)=>{
-    console.log("doctor's get request");
     try {
         const {search = '', specialization = '', page = 1, limit = 10} = req.query;
         const query = {};
@@ -66,6 +64,25 @@ router.get('/', async (req, res)=>{
         res.status(500).json({message: 'Server Error', error: error.message});
     }
 });
+
+router.get('/:id', async(req,res)=>{
+    console.log("Get by id: ", req.params);
+    try {
+        if(!mongoose.Types.ObjectId.isValid(req.params.id)){
+            return res.status(400).json({message: 'Invalid Doctor ID format'});
+        }
+
+        const doctor = await Doctor.findById(req.params.id);
+
+        if(!doctor){
+            return res.status(404).json({message: "Doctor not found"});
+        }
+
+        res.json({data:doctor})
+    } catch (error) {
+        res.status(500).json({message: 'Server Error', error: error.message});
+    }
+})
 
 // POST /api/doctors
 

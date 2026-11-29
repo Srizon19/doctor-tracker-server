@@ -11,10 +11,10 @@ export const requireAuth = (req,res,next)=>{
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         req.user = decoded;
-        next()
+        next(); 
     } catch (error) {
         res.clearCookie('token');
-        return res.status(401).json({message: 'Unquthorized: Invalid Token'})
+        return res.status(401).json({message: 'Unauthorized: Invalid Token'})
     }
 
 }
