@@ -6,6 +6,8 @@ import dotenv from 'dotenv';
 dotenv.config();
 import connectDB from './config/db.js';
 import authRoutes from './routes/auth.js'
+import { requireAuth } from './middleware/requireAuth.js';
+import doctorRoute from './routes/doctors.js'
 
 const app = express();
 
@@ -27,7 +29,7 @@ app.get('/api/health', (req, res)=>{
 });
 
 app.use('/api/auth', authRoutes);
-
+app.use('/api/doctors', requireAuth, doctorRoute);
 
 const PORT = process.env.PORT || 5000;
 
