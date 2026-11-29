@@ -9,6 +9,7 @@ import authRoutes from './routes/auth.js'
 import { requireAuth } from './middleware/requireAuth.js';
 import doctorRoute from './routes/doctors.js'
 import patientRoute from './routes/patients.js'
+import dashboardRoute from './routes/dashboard.js'
 
 const app = express();
 
@@ -32,6 +33,7 @@ app.get('/api/health', (req, res)=>{
 app.use('/api/auth', authRoutes);
 app.use('/api/doctors', requireAuth, doctorRoute);
 app.use('/api/patients', requireAuth, patientRoute)
+app.use('/api/dashboard', requireAuth, dashboardRoute)
 
 const PORT = process.env.PORT || 5000;
 
